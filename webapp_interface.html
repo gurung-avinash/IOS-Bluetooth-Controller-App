@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RC Car Control Panel</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+body { background: #e0e5ec; display: flex; flex-direction: column; align-items: center; min-height: 100vh; padding: 20px; }
+header { width: 100%; max-width: 800px; background: #4a90e2; color: white; padding: 20px; font-size: 2em; font-weight: 600; text-align: left; border-radius: 12px; box-shadow: 0 6px 15px rgba(0,0,0,0.2); display: flex; justify-content: space-between; align-items: center; }
+header .settings-icon { font-size: 1.5em; cursor: pointer; transition: transform 0.2s; }
+header .settings-icon:hover { transform: rotate(20deg); }
+.control-container { display: flex; justify-content: space-between; align-items: center; margin-top: 50px; width: 100%; max-width: 800px; }
+.control-left, .control-mid, .control-right { display: flex; flex-direction: column; align-items: center; gap: 25px; }
+.control-right-buttons { display: flex; gap: 25px; }
+button { border: none; cursor: pointer; transition: all 0.2s ease; display: flex; justify-content: center; align-items: center; font-weight: bold; box-shadow: 6px 6px 15px #c1c5d0, -6px -6px 15px #ffffff; }
+button:active { box-shadow: inset 6px 6px 15px #c1c5d0, inset -6px -6px 15px #ffffff; transform: scale(0.95); }
+.arrow-btn { width: 150px; height: 150px; font-size: 2.5em; border-radius: 25px; color: white; background: #4a90e2; }
+.circle-btn { width: 160px; height: 160px; font-size: 2em; border-radius: 50%; color: white; background: #e74c3c; }
+#forward { background: #27ae60; }
+#backward { background: #c0392b; }
+#left, #right { background: #2980b9; }
+#stop { background: #e74c3c; }
+#horn { background: #f39c12; }
+footer { margin-top: 50px; font-size: 1em; color: #555; }
+.modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; }
+.modal-content { background: #e0e5ec; padding: 30px; border-radius: 12px; box-shadow: 0 6px 20px rgba(0,0,0,0.3); width: 90%; max-width: 400px; }
+.modal-content h2 { margin-bottom: 20px; }
+.modal-content label { display: block; margin: 15px 0 5px; }
+.modal-content input { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #ccc; }
+.modal-content button { margin-top: 20px; width: 100%; padding: 12px; background: #4a90e2; color: white; border-radius: 10px; font-size: 1em; }
+@media (max-width: 600px) {
+  .control-container { flex-direction: column; gap: 40px; }
+  .control-left, .control-mid, .control-right { flex-direction: row; }
+  .control-left button, .control-right-buttons button { width: 100px; height: 100px; font-size: 2em; }
+  .circle-btn { width: 120px; height: 120px; font-size: 1.5em; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  RC Car Control Panel
+  <span class="settings-icon" onclick="openSettings()">&#9881;</span>
+</header>
+
+<div class="control-container">
+  <div class="control-left">
+    <button id="forward" class="arrow-btn" onclick="sendCommand('forward')">&#9650;</button>
+    <button id="backward" class="arrow-btn" onclick="sendCommand('backward')">&#9660;</button>
+  </div>
+
+  <div class="control-mid">
+    <button id="stop" class="circle-btn" onclick="sendCommand('stop')">&#9632;</button>
+    <button id="horn" class="circle-btn" onmousedown="sendCommand('hornOn')" onmouseup="sendCommand('hornOff')">&#128227;</button>
+  </div>
+
+  <div class="control-right">
+    <div class="control-right-buttons">
+      <button id="left" class="arrow-btn" onclick="sendCommand('left')">&#9668;</button>
+      <button id="right" class="arrow-btn" onclick="sendCommand('right')">&#9658;</button>
+    </div>
+  </div>
+</div>
+
+<footer>InnoQuest Lab X Infomax College</footer>
+
+<div id="settingsModal" class="modal">
+  <div class="modal-content">
+    <h2>Settings</h2>
+    <label for="espPassword">ESP Password:</label>
+    <input type="password" id="espPassword" placeholder="Enter new password">
+    <label for="customName">Car Name:</label>
+    <input type="text" id="customName" placeholder="Enter name">
+    <button onclick="saveSettings()">Save Settings</button>
+    <button onclick="closeSettings()" style="margin-top:10px;background:#c0392b;">Close</button>
+  </div>
+</div>
+
+<script>
+function sendCommand(command) {
+  fetch('/command?cmd='+command).then(r=>r.json()).then(console.log);
+}
+
+function openSettings() { document.getElementById('settingsModal').style.display='flex'; }
+function closeSettings() { document.getElementById('settingsModal').style.display='none'; }
+
+function saveSettings() {
+  const password = document.getElementById('espPassword').value;
+  const name = document.getElementById('customName').value;
+  fetch('/setPassword', {
+    method:'POST',
+    headers:{'Content-Type':'application/x-www-form-urlencoded'},
+    body:'newPassword='+password+'&name='+name
+  }).then(r=>r.json()).then(data=>alert(data.message));
+  closeSettings();
+}
+
+window.onclick = function(event) {
+  const modal = document.getElementById('settingsModal');
+  if(event.target == modal) modal.style.display = "none";
+}
+</script>
+
+</body>
+</html>
